@@ -4,7 +4,7 @@ import { Help, HelpOutline, Visibility, VisibilityOff } from "@mui/icons-materia
 import { Box, Button, Checkbox, CircularProgress, FormControl, Grid, IconButton, InputAdornment, InputLabel, Modal, OutlinedInput, TextField, Tooltip, Typography } from "@mui/material";
 import React, { useState, useEffect } from 'react'
 import { ToastContainer, toast } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css';
+// import 'react-toastify/dist/ReactToastify.css';
 // import HtmlTooltip from "../ToolTip/HtmlTooltip";
 import { HtmlTooltip } from "../ToolTip/HtmlTooltip";
 import { GetLocalStorage, SaveLocalStorage } from "@/utils/LocalStorage";
@@ -282,15 +282,25 @@ export default function BarcodeReader() {
                                     </Box>
                                 </Grid>
                                 {/* ISBNを入力するテキストボックス */}
-                                <Grid item xs={12}>
-                                    <Box textAlign='center'>
-                                        <TextField autoComplete='off' id="outlined-basic" label="ISBN" variant="outlined" value={isbn} onChange={onIsbnTextChanged} />
-                                    </Box>
+                                <Grid item xs={12} container spacing={1} alignItems={'center'} alignContent={'center'} justifyContent={'center'}>
+                                    <Grid item xs={10} sm="auto" >
+                                        <Box textAlign='center'>
+                                            <TextField
+                                                fullWidth
+                                                sx={{ maxWidth: { xs: '80%', sm: 260 } }}
+                                                autoComplete='off'
+                                                id="isbn-read"
+                                                label="ISBN"
+                                                variant="outlined"
+                                                value={isbn}
+                                                onChange={onIsbnTextChanged} />
+                                        </Box>
+                                    </Grid>
                                 </Grid>
                                 {/* DBのIDを入力するテキストボックス */}
                                 <Grid item xs={12}>
                                     <Grid container spacing={1} alignItems={'center'} alignContent={'center'} justifyContent={'center'}>
-                                        <Grid item >
+                                        <Grid item xs={1} sm="auto">
                                             <Box textAlign='right'>
                                                 <HtmlTooltip
                                                     title={
@@ -308,12 +318,20 @@ export default function BarcodeReader() {
                                                 </HtmlTooltip>
                                             </Box>
                                         </Grid>
-                                        <Grid item >
+                                        <Grid item xs={10} sm="auto">
                                             <Box textAlign='center'>
-                                                <TextField id="outlined-basic" label="Notion DB ID" variant="outlined" value={DbId} onChange={onDbidTextChanged} />
+                                                <TextField
+                                                    fullWidth
+                                                    sx={{ maxWidth: { xs: '80%', sm: 260 } }}
+                                                    id="outlined-basic"
+                                                    label="Notion DB ID"
+                                                    variant="outlined"
+                                                    value={DbId}
+                                                    onChange={onDbidTextChanged}
+                                                />
                                             </Box>
                                         </Grid>
-                                        <Grid item >
+                                        <Grid item xs={1} sm="auto">
                                             <Box textAlign='left'>
                                                 <Tooltip title='**NOT SECURE** Save DB id on browser. Do not turn on on shared computers.' >
                                                     <Checkbox color="primary" checked={DBIDChecked} onChange={handleDBIDCheckBoxChange} />
@@ -325,7 +343,7 @@ export default function BarcodeReader() {
                                 {/* Tokenを入力するテキストボックス */}
                                 <Grid item xs={12}>
                                     <Grid container spacing={1} alignItems={'center'} alignContent={'center'} justifyContent={'center'}>
-                                        <Grid item>
+                                        <Grid item xs={1} sm="auto">
                                             <Box textAlign='right'>
                                                 <HtmlTooltip
                                                     title={
@@ -343,13 +361,18 @@ export default function BarcodeReader() {
                                                 </HtmlTooltip>
                                             </Box>
                                         </Grid>
-                                        <Grid item>
+                                        <Grid item xs={10} sm="auto">
                                             <Box textAlign='center'>
                                                 {/* <TextField id="outlined-basic" label="NotionAPI Token" variant="outlined" value={token} onChange={onTokenTextChanged} /> */}
-                                                <FormControl sx={{ m: 1, width: '25ch' }} variant="outlined">
+                                                <FormControl
+                                                    fullWidth
+                                                    sx={{ maxWidth: { xs: '80%', sm: 260 } }}
+
+                                                    //  sx={{ m: 1, width: '25ch' }}
+                                                    variant="outlined">
                                                     <InputLabel htmlFor="outlined-adornment-password">Notion API Token</InputLabel>
                                                     <OutlinedInput
-                                                        id="outlined-adornment-password"
+                                                        id="password"
                                                         type={showPassword ? 'text' : 'password'}
                                                         endAdornment={
                                                             <InputAdornment position="end">
@@ -369,7 +392,7 @@ export default function BarcodeReader() {
                                                 </FormControl>
                                             </Box>
                                         </Grid>
-                                        <Grid item>
+                                        <Grid item xs={1} sm="auto">
                                             <Box textAlign='left'>
                                                 <Tooltip title='**NOT SECURE** Save API Token on browser. Do not turn on on shared computers.' >
                                                     <Checkbox color="primary" checked={tokenChecked} onChange={handleTokenCheckBoxChange} />
@@ -385,14 +408,13 @@ export default function BarcodeReader() {
                                             <Grid item xs={10}>
                                                 <Box margin={1} sx={{ p: 2, border: '1px solid grey' }}>
                                                     <Grid container spacing={1} alignItems={'center'} alignContent={'center'} justifyContent={'center'}>
-                                                        <Grid item xs={6}>
-                                                            <Box margin={1} textAlign='right'>
+                                                        <Grid item xs={12} sm={6}>
+                                                            <Box margin={1} textAlign={{ xs: 'center', sm: 'right' }}>
                                                                 <Typography>{json2Notion?.properties?.title?.title?.at(0)?.text?.content}</Typography>
                                                             </Box>
                                                         </Grid>
-                                                        <Grid item xs={6}>
-                                                            <Box margin={1} textAlign='left'>
-                                                                <Typography>{json2Notion?.properties?.Authors.multi_select.at(0)?.name}</Typography>
+                                                        <Grid item xs={12} sm={6}>
+                                                            <Box margin={1} textAlign={{ xs: 'center', sm: 'left' }}>                                                                <Typography>{json2Notion?.properties?.Authors.multi_select.at(0)?.name}</Typography>
                                                             </Box>
                                                         </Grid>
                                                     </Grid>
@@ -692,7 +714,7 @@ export const add_item = (json_data: object, token: string) => {
                     reject(response);
                     return
                 });
-            }else{
+            } else {
                 console.log('add_item', response);
                 response.json().then((json) => {
                     console.log('add_item json', json);
@@ -703,7 +725,7 @@ export const add_item = (json_data: object, token: string) => {
         })
     });
 }
-function removeBackSlash(text:string){
+function removeBackSlash(text: string) {
     var res = text
     // カンマを取り除く
     const commas = '\\';

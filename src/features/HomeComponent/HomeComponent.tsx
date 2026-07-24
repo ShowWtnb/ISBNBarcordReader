@@ -6,6 +6,7 @@ import { toast } from 'react-toastify'
 import { ContentPaste, Copyright, Favorite, FormatListBulleted, GppMaybe, Info, Lightbulb, LocationOn, Menu, MenuOpen, Policy, PrivacyTip, Restore, Shuffle } from '@mui/icons-material';
 import { allyProps } from "@/components/elements/Tab/AllyProps";
 import { TabPanel } from "@/components/elements/Tab/TabPanel";
+import CameraOCR from "../CameraOCR/components";
 
 export default function HomeComponent() {
     const [value, setValue] = useState(0);
@@ -28,6 +29,7 @@ export default function HomeComponent() {
                     <Grid item xs={11}>
                         <Tabs variant="scrollable" scrollButtons allowScrollButtonsMobile value={value} onChange={handleChange} aria-label="simple tabs example">
                             <Tab label="Barcode reader" {...allyProps(0)} />
+                            {/* <Tab label="Camera OCR" {...allyProps(1)} /> */}
                             {/* <Tab label="Power Number chart" {...allyProps(1)} />
                             <Tab label="Odds calculator" {...allyProps(2)} />
                             <Tab label="Poker Table" {...allyProps(3)} /> */}
@@ -38,6 +40,9 @@ export default function HomeComponent() {
             <TabPanel value={value} index={0}>
                 <BarcodeReader />
             </TabPanel>
+            {/* <TabPanel value={value} index={1}>
+                <CameraOCR />
+            </TabPanel> */}
             <div style={{ height: 20 }}></div>
 
             <Drawer

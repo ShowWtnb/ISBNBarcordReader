@@ -5,9 +5,9 @@ const config = {
   infoSize: '1rem',
   borderColor: 'rgba(255, 255, 255, 0.6)',
   borderWidth: '0.4rem',
-  borderRadius: '3rem',
-  markerPositionLeftRight: '3rem',
-  markerPositionTopButtom: '4rem',
+  borderRadius: '2rem',
+  markerPositionLeftRight: '8%',
+  markerPositionTopButtom: '10%',
 }
 
 export const Container = styled.section`
@@ -37,6 +37,7 @@ export const Video = styled.section`
     right: 0;
     bottom: 0;
     height: 100%;
+    object-fit: cover;
   }
   canvas {
     display: none;
