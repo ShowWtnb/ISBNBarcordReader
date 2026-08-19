@@ -10,7 +10,7 @@ type LoggerResult = {
 
 async function recognize(imageLike: ImageLike) {
     (async () => {
-        const worker = await createWorker({ langPath: 'eng' });
+        const worker = await createWorker('eng');
         const data = await worker.recognize('https://tesseract.projectnaptha.com/img/eng_bw.png');
         console.log(data);
         await worker.terminate();

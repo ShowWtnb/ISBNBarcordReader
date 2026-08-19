@@ -45,7 +45,6 @@ const Scanner: React.FC<PropsI> = ({ receiveIsbn, receiveError, onCanceled }) =>
         Quagga.init(
           {
             inputStream: {
-              name: 'Live',
               type: 'LiveStream',
               target: '#video',
               constraints: {
