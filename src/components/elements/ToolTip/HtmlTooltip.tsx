@@ -12,7 +12,6 @@ export const HtmlTooltip = styled(({ className, ...props }: TooltipProps) => {
   }
   return (
     <Tooltip {...props} classes={{ popper: className }} leaveDelay={leaveDelay} onTouchStart={onTooltipTouchStart} onClose={onTooltipClose} />
-    // <Tooltip {...props} classes={{ popper: className }} />
   );
 })(({ theme }) => ({
   [`& .${tooltipClasses.tooltip}`]: {
@@ -23,28 +22,3 @@ export const HtmlTooltip = styled(({ className, ...props }: TooltipProps) => {
     border: '1px solid #dadde9',
   },
 }));
-
-// export default function HtmlTooltip() {
-//   function onTooltipTouchStart(event: React.TouchEvent<HTMLDivElement>): void {
-//     throw new Error('Function not implemented.');
-//   }
-//   function onTooltipClose(event: Event | React.SyntheticEvent<Element, Event>): void {
-//     throw new Error('Function not implemented.');
-//   }
-//   return (
-//     <>
-//       {styled(({ className, ...props }: TooltipProps) => (
-//         <Tooltip {...props} classes={{ popper: className }} onTouchStart={onTooltipTouchStart} onClose={onTooltipClose} />
-//       ))(({ theme }) => ({
-//         [`& .${tooltipClasses.tooltip}`]: {
-//           backgroundColor: '#f5f5f9',
-//           color: 'rgba(0, 0, 0, 0.87)',
-//           maxWidth: 220,
-//           fontSize: theme.typography.pxToRem(12),
-//           border: '1px solid #dadde9',
-//         },
-//       }))}
-//     </>
-
-//   );
-// }

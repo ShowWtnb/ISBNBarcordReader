@@ -4,7 +4,6 @@ import { HelpOutlined, Visibility, VisibilityOff } from "@mui/icons-material";
 import { Box, Button, Checkbox, CircularProgress, FormControl, Grid, IconButton, InputAdornment, InputLabel, Modal, OutlinedInput, TextField, Tooltip, Typography } from "@mui/material";
 import React, { useState, useEffect } from 'react'
 import { ToastContainer, toast } from 'react-toastify'
-// import 'react-toastify/dist/ReactToastify.css';
 import { HtmlTooltip } from "../ToolTip/HtmlTooltip";
 import { GetLocalStorage, RemoveLocalStorage, SaveLocalStorage } from "@/utils/LocalStorage";
 
@@ -312,12 +311,9 @@ export default function BarcodeReader() {
                                         </Grid>
                                         <Grid size={{ xs: 10, sm: 'auto' }}>
                                             <Box sx={{ textAlign: 'center' }}>
-                                                {/* <TextField id="outlined-basic" label="NotionAPI Token" variant="outlined" value={token} onChange={onTokenTextChanged} /> */}
                                                 <FormControl
                                                     fullWidth
                                                     sx={{ maxWidth: { xs: '80%', sm: 260 } }}
-
-                                                    //  sx={{ m: 1, width: '25ch' }}
                                                     variant="outlined">
                                                     <InputLabel htmlFor="notion-api-token">Notion API Token</InputLabel>
                                                     <OutlinedInput
@@ -387,8 +383,6 @@ export default function BarcodeReader() {
             </Box>
             <Modal
                 open={onProgress}
-                // open={true}
-                // onClose={handleClose}
                 aria-labelledby="modal-modal-title"
                 aria-describedby="modal-modal-description"
             >
@@ -598,44 +592,3 @@ export const add_item = async (json_data: object, token: string): Promise<void> 
     }
     throw new Error(`${response.status} ${response.statusText}`);
 }
-function removeBackSlash(text: string) {
-    var res = text
-    // カンマを取り除く
-    const commas = '\\';
-    if (res.includes(commas)) {
-        var sub = res.split(commas);
-        res = "";
-        for (let i = 0; i < sub.length; i++) {
-            const element = sub[i];
-            res += element
-        }
-    }
-    return res;
-}
-// export const add_item = (json_data: object, token: string) => {
-//     return new Promise((resolve, reject) => {
-//         const data = JSON.stringify(json_data);
-//         var res = fetch(`https://api.notion.com/v1/pages`, {
-//             "mode": 'no-cors',
-//             "headers": {
-//                 "accept": "application/json",
-//                 "Authorization": `Bearer ${token}`,
-//                 "Content-Type": `application/json`,
-//                 "Notion-Version": `2022-06-28`,
-//             },
-//             "method": "POST",
-//             "body": data
-//         });
-//         res.then((response) => {
-//             if (response.status != 200) {
-//                 console.log(response);
-//                 alert(`Error on uploading`);
-
-//                 reject(response);
-//                 return;
-//             }
-//             resolve(response);
-//             return;
-//         });
-//     });
-// }
