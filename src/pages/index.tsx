@@ -1,7 +1,5 @@
 import Head from 'next/head'
 import HomeComponent from '@/features/HomeComponent/HomeComponent'
-import { ThemeProvider } from '@mui/material'
-import { theme } from '@/styles/theme'
 
 export default function Home() {
   return (
@@ -12,9 +10,7 @@ export default function Home() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <ThemeProvider theme={theme}>
-        <HomeComponent />
-      </ThemeProvider>
+      <HomeComponent />
     </>
   )
 }

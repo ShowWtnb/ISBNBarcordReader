@@ -1,8 +1,8 @@
-import BarcodeReader from "@/components/elements/barcord_reader/BarcodeReader";
+import BarcodeReader from "@/features/BarcodeReader/components/BarcodeReader";
 import { AppBar, Drawer, Grid, IconButton, Tab, Tabs } from "@mui/material";
 import React, { useState } from 'react'
 import { Menu, MenuOpen } from '@mui/icons-material';
-import { allyProps } from "@/components/elements/Tab/AllyProps";
+import { a11yProps } from "@/components/elements/Tab/a11yProps";
 import { TabPanel } from "@/components/elements/Tab/TabPanel";
 
 export default function HomeComponent() {
@@ -25,7 +25,7 @@ export default function HomeComponent() {
                     </Grid>
                     <Grid size={11}>
                         <Tabs variant="scrollable" scrollButtons allowScrollButtonsMobile value={value} onChange={handleChange} aria-label="feature tabs">
-                            <Tab label="Barcode reader" {...allyProps(0)} />
+                            <Tab label="Barcode reader" {...a11yProps(0)} />
                         </Tabs>
                     </Grid>
                 </Grid>

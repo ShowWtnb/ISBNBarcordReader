@@ -1,9 +1,9 @@
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 
 export interface TabPanelProps {
-    children?: any;
-    index: any;
-    value: any;
+    children?: React.ReactNode;
+    index: number;
+    value: number;
 }
 
 export function TabPanel(props: TabPanelProps) {
@@ -18,13 +18,10 @@ export function TabPanel(props: TabPanelProps) {
             {...other}
         >
             {value === index && (
+                // MUI のサンプルは children を Typography で囲っているが、
+                // コンポーネントを渡すと p の中に div が入り Hydration failed になるので囲わない
+                // https://v4.mui.com/ja/components/tabs/
                 <Box sx={{ p: 3 }}>
-                    {/* <Typography>{children}</Typography> */}
-                    {/*
-                        // サンプルではchildrenに渡されるのが文字要素なのでTypographyで囲ってよいが、
-                        // 文字要素以外のコンポーネントを渡すとpの中にdivが含まれているHydration failedが起こる
-                        // https://v4.mui.com/ja/components/tabs/
-                    */}
                     {children}
                 </Box>
             )}

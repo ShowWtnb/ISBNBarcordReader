@@ -1,19 +1,18 @@
 import React, { useEffect, useRef } from 'react'
 import Quagga, { QuaggaJSResultObject } from '@ericblade/quagga2'
-import { Container, Video, ScanMarker, Marker, Info } from './styles'
-import { validationIsbn } from '@/utils/isbn'
+import { Container, Video, ScanMarker, Marker, Info } from './Scanner.styles'
+import { isValidIsbn13 } from '@/utils/isbn'
 import { IconButton, Tooltip } from '@mui/material'
 import { Close } from '@mui/icons-material'
+import { SCANNER_RETRY_COUNT_MAX } from '../const'
 
-interface PropsI {
+type ScannerProps = {
   receiveIsbn: (isbn: string) => void
   receiveError: (message: string) => void
   onCanceled: () => void
 }
 
-const retryCountMax = 10;
-
-const Scanner: React.FC<PropsI> = ({ receiveIsbn, receiveError, onCanceled }) => {
+const Scanner: React.FC<ScannerProps> =({ receiveIsbn, receiveError, onCanceled }) => {
   // Quagga のコールバックはマウント時に一度だけ登録するので、最新の props は ref 経由で参照する
   const callbacksRef = useRef({ receiveIsbn, receiveError })
   useEffect(() => {
@@ -34,13 +33,13 @@ const Scanner: React.FC<PropsI> = ({ receiveIsbn, receiveError, onCanceled }) =>
     const onDetected = (result: QuaggaJSResultObject): void => {
       if (isDetected) return
       const isbnCode = result.codeResult.code
-      if (isbnCode !== null && validationIsbn(isbnCode)) {
+      if (isbnCode !== null && isValidIsbn13(isbnCode)) {
         isDetected = true
         callbacksRef.current.receiveIsbn(isbnCode)
         return
       }
       scannerAttempts++
-      if (scannerAttempts >= retryCountMax) {
+      if (scannerAttempts >= SCANNER_RETRY_COUNT_MAX) {
         callbacksRef.current.receiveError('ISBN\'s barcode start with 978. If this message appears repeatedly, you should cover other unrelated barcode up.')
       }
     }

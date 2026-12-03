@@ -3,7 +3,7 @@
  * ISBN-13 として正しいかを検証する（978 / 979 始まり + チェックディジット）
  * 書籍裏の2段目のバーコード（192始まりの価格コード）はここで弾かれる
  */
-export const validationIsbn = (isbn: string): boolean => {
+export const isValidIsbn13 = (isbn: string): boolean => {
     if (!/^97[89]\d{10}$/.test(isbn)) return false
     const isbnSum = isbn
         .substring(0, 12)
