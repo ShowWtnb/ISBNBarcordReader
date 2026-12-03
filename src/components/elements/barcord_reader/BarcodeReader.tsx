@@ -1,16 +1,16 @@
 import Scanner from "@/components/elements/barcord_reader/Scanner";
 import { validationIsbn } from "@/utils/isbn";
-import { Help, HelpOutlined, Visibility, VisibilityOff } from "@mui/icons-material";
+import { HelpOutlined, Visibility, VisibilityOff } from "@mui/icons-material";
 import { Box, Button, Checkbox, CircularProgress, FormControl, Grid, IconButton, InputAdornment, InputLabel, Modal, OutlinedInput, TextField, Tooltip, Typography } from "@mui/material";
 import React, { useState, useEffect } from 'react'
 import { ToastContainer, toast } from 'react-toastify'
 // import 'react-toastify/dist/ReactToastify.css';
-// import HtmlTooltip from "../ToolTip/HtmlTooltip";
 import { HtmlTooltip } from "../ToolTip/HtmlTooltip";
-import { GetLocalStorage, SaveLocalStorage } from "@/utils/LocalStorage";
-import { NextApiResponse } from "next";
+import { GetLocalStorage, RemoveLocalStorage, SaveLocalStorage } from "@/utils/LocalStorage";
 
 const LOCAL_ID = 'ISBN_BARCODE_READER';
+const DB_ID_STORAGE_KEY = LOCAL_ID + 'NOTION_DB_ID';
+const TOKEN_STORAGE_KEY = LOCAL_ID + 'NOTION_API_TOKEN';
 const style = {
     position: 'absolute' as 'absolute',
     top: '50%',
@@ -23,203 +23,159 @@ const style = {
     p: 4,
 };
 
+type InputChangeEvent = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;
+
 export default function BarcodeReader() {
     //#region 初期化
-    const [isbn, setIsbn] = useState<number>()
+    const [isbn, setIsbn] = useState<string>('')
     const [isScannerVisible, setIsScannerVisible] = useState<boolean>(false)
-    const [scanError, setScanError] = useState<string>()
     const [onProgress, setOnProgress] = useState(false)
-    const [json2Notion, setJson2Notion] = useState(JSON_DATA)
+    // 書籍情報（Notion に送る properties）。database_id はアップロード時に DbId から組み立てる
+    const [json2Notion, setJson2Notion] = useState<NotionPage>(JSON_DATA)
+    const [DbId, setDbid] = useState<string>('')
+    const [DBIDChecked, setDBIDChecked] = useState<boolean>(false)
+    const [token, setToken] = useState<string>('')
+    const [tokenChecked, setTokenChecked] = useState<boolean>(false)
     useEffect(() => {
-        // console.log('BarcodeReader json2Notion', json2Notion);
-        // if (json2Notion !== undefined) {
-
-        // }
-    }, [json2Notion])
-    useEffect(() => {
-        var id = GetLocalStorage(LOCAL_ID + 'NOTION_DB_ID');
-        if (!(id === undefined || id === null)) {
+        const id = GetLocalStorage(DB_ID_STORAGE_KEY);
+        if (id !== null) {
             setDbid(id);
             setDBIDChecked(true);
-            if (id !== undefined) {
-                json2Notion.parent.database_id = id;
-                setJson2Notion({ ...json2Notion })
-            }
         }
-        var t = GetLocalStorage(LOCAL_ID + 'NOTION_API_TOKEN');
-        if (!(t === undefined || t === null)) {
+        const t = GetLocalStorage(TOKEN_STORAGE_KEY);
+        if (t !== null) {
             setToken(t);
             setTokenChecked(true);
         }
     }, [])
     //#endregion
     //#region バーコードリーダーのコールバック
-    useEffect(() => {
-        if (scanError) {
-            toast.error(`Error: ${scanError}`, {
-                position: 'top-right',
-            })
-        }
-    }, [scanError])
     // ボタンが押された時のアクション
-    var toastVisible = false;
-    function onClickButton(event: any): void {
-        toastVisible = false;
+    function onClickButton(): void {
         setIsScannerVisible(true);
     }
-    function onScanCanceled(event: any): void {
+    function onScanCanceled(): void {
         setIsScannerVisible(false);
     }
-    function onISBNRead(event: any): void {
-        if (!toastVisible) {
-            toastVisible = true;
-            toast.success(`Book information successfully read.`, {
-                toastId: 'success1',
-                position: 'bottom-center',
-                autoClose: 2000,
-            })
-        }
+    function onScanError(message: string): void {
+        // 同じエラーが連続しても重ねて表示しないよう toastId で抑止する
+        toast.error(`Error: ${message}`, {
+            toastId: 'scan-error',
+            position: 'top-right',
+        })
+    }
+    function onISBNRead(code: string): void {
+        toast.success(`Book information successfully read.`, {
+            toastId: 'success1',
+            position: 'bottom-center',
+            autoClose: 2000,
+        })
         setIsScannerVisible(false);
-        setIsbn(event);
+        setIsbn(code);
     }
     //#endregion
     //#region アップロードする
-    const [uploadError, setUploadError] = useState<string>()
-    async function onClickUploadButton(event: any): Promise<void> {
-        // console.log('BarcodeReader onClickUploadButton', event);
-        var errorMessage = ''
-        if (json2Notion !== undefined && json2Notion.parent.database_id !== undefined && json2Notion.parent.database_id !== 'N/A' && token !== undefined) {
-            // // async
-            // var res = await add_item(json2Notion, token);
-            // console.log('BarcodeReader onClickUploadButton error', res);
-            // if (res.ok) {
-            //     toast.success(`Book information successfully uploaded.`, {
-            //         position: 'bottom-center',
-            //     })
-            // } else {
-            //     const reason = res;
-            //     console.log('BarcodeReader onClickUploadButton error', reason)
-            //     errorMessage = (reason?.status + ' ' + reason?.statusText)
-            //     setUploadError(errorMessage)
-            //     const error_message = 'Some error occurred on uploading book info.'
-            //     toast.error(`Error: ${error_message}. ${errorMessage}`, {
-            //         position: 'bottom-center',
-            //     })
-            // }
-
-            // sync
-            console.log('BarcodeReader onClickUploadButton', json2Notion)
-            var res = add_item(json2Notion, token);
-            // Progressの設定
-            setOnProgress(true)
-            res.then((response: any) => {
-                if (response.status !== 200) {
-                    console.log('BarcodeReader onClickUploadButton error', response)
-                    errorMessage = (response?.status + ' ' + response?.statusText)
-
-                    const string = new Response(response.body).text();
-                    string.then((text) => {
-                        console.log('notion_api Error', text);
-                        const txtJson = JSON.parse(text)
-                        errorMessage = ('Error:' + txtJson.status + ' ' + txtJson.code + ' ' + txtJson.message)
-                        setUploadError(errorMessage)
-                    });
-                    // setUploadError(errorMessage)
-                    return;
-                }
-                // else{
-                //     setSuccessMessage(`Book information successfully uploaded.`)
-                //     isShowSuccessMessage(true)
-                // }
-                toast.success(`Book information successfully uploaded.`, {
-                    position: 'bottom-center',
-                    autoClose: 2000,
-                })
-            }).catch((reason: any) => {
-                console.log('BarcodeReader onClickUploadButton catch', reason)
-                errorMessage = (reason?.status + ' ' + reason?.statusText)
-                setUploadError(errorMessage)
-
-                // const error_message = 'Some error occurred on uploading book info.'
-                // toast.error(`Error: ${error_message}. ${errorMessage}`, {
-                //     position: 'bottom-center',
-                // })
-                return;
-            }).finally(() => {
-                // TODO Progressの解除
-                setOnProgress(false)
+    const isBookLoaded = json2Notion.properties.title.title.at(0)?.text.content !== 'N/A'
+    async function onClickUploadButton(): Promise<void> {
+        if (!isBookLoaded) {
+            toast.error('Error: Please read a book barcode or enter an ISBN before uploading.', {
+                position: 'bottom-center',
             })
-        } else {
-            console.log('BarcodeReader onClickUploadButton error', json2Notion, json2Notion.parent.database_id, token)
+            return;
+        }
+        if (DbId === '' || token === '') {
             const error_message = 'Please check Notion Database ID and Notion API Token filled to upload book info to Notion.'
             toast.error(`Error: ${error_message}`, {
                 position: 'bottom-center',
             })
             return;
         }
-        setUploadError(errorMessage)
+        setOnProgress(true)
+        try {
+            await add_item({ ...json2Notion, parent: { type: 'database_id', database_id: DbId } }, token);
+            toast.success(`Book information successfully uploaded.`, {
+                position: 'bottom-center',
+                autoClose: 2000,
+            })
+        } catch (error) {
+            console.log('BarcodeReader onClickUploadButton error', error)
+            const message = error instanceof Error ? error.message : String(error)
+            toast.error(`Error: ${message}`, {
+                position: 'bottom-center',
+            })
+        } finally {
+            setOnProgress(false)
+        }
     }
     //#endregion
     //#region ISBN
     useEffect(() => {
-        // console.log('BarcodeReader isbn', isbn);
-        if (isbn !== undefined && validationIsbn(isbn.toString())) {
-            // console.log('BarcodeReader isbn',  isbn);
-            get_openBD(isbn?.toString()).then((res) => {
-                // console.log('BarcodeReader', res);
-                setJson2Notion(res);
+        if (!validationIsbn(isbn)) return;
+        // ISBN が続けて変わったとき、古いリクエストの結果で上書きしないようにする
+        let ignore = false;
+        get_openBD(isbn).then((res) => {
+            if (ignore) return;
+            if (res === undefined) {
+                setJson2Notion(JSON_DATA);
+                toast.warn(`Book not found: ${isbn}`, {
+                    position: 'bottom-center',
+                })
+                return;
+            }
+            setJson2Notion(res);
+        }).catch((error) => {
+            if (ignore) return;
+            console.log('BarcodeReader get_openBD error', error);
+            setJson2Notion(JSON_DATA);
+            toast.error(`Error: Failed to get book information.`, {
+                position: 'bottom-center',
             })
+        })
+        return () => {
+            ignore = true;
         }
     }, [isbn])
-    // 
-    function onIsbnTextChanged(event: any): void {
-        // console.log('BarcodeReader onIsbnTextChanged', event.target.value);
+    function onIsbnTextChanged(event: InputChangeEvent): void {
         setIsbn(event.target.value);
     }
     //#endregion
     //#region DBのID
-    const [DbId, setDbid] = useState<string>('')
-    function onDbidTextChanged(event: any): void {
-        // console.log('BarcodeReader onDbidTextChanged', event.target.value);
-        setDbid(event.target.value);
-    }
-    const [DBIDChecked, setDBIDChecked] = useState<boolean>(false)
-    function handleDBIDCheckBoxChange(event: any): void {
-        // console.log('BarcodeReader handleDBIDCheckBoxChange', event.target.checked);
-        setDBIDChecked(event.target.checked);
-    }
-    useEffect(() => {
+    function onDbidTextChanged(event: InputChangeEvent): void {
+        const value = event.target.value;
+        setDbid(value);
         if (DBIDChecked) {
-            // ローカルストレージに保存する
-            if (DbId !== undefined) {
-                SaveLocalStorage(LOCAL_ID + 'NOTION_DB_ID', DbId);
-            }
+            SaveLocalStorage(DB_ID_STORAGE_KEY, value);
         }
-        if (DbId !== undefined) {
-            json2Notion.parent.database_id = DbId;
-            setJson2Notion({ ...json2Notion })
+    }
+    function handleDBIDCheckBoxChange(event: React.ChangeEvent<HTMLInputElement>): void {
+        const checked = event.target.checked;
+        setDBIDChecked(checked);
+        // チェックを外したらブラウザに保存済みの値も消す
+        if (checked) {
+            SaveLocalStorage(DB_ID_STORAGE_KEY, DbId);
+        } else {
+            RemoveLocalStorage(DB_ID_STORAGE_KEY);
         }
-    }, [DbId, DBIDChecked])
+    }
     //#endregion
     //#region Token
-    const [token, setToken] = useState<string>('')
-    function onTokenTextChanged(event: any): void {
-        // console.log('BarcodeReader onTokenTextChanged', event.target.value);
-        setToken(event.target.value);
-    }
-    const [tokenChecked, setTokenChecked] = useState<boolean>(false)
-    function handleTokenCheckBoxChange(event: any): void {
-        // console.log('BarcodeReader handleTokenCheckBoxChange', event.target.checked);
-        setTokenChecked(event.target.checked);
-    }
-    useEffect(() => {
+    function onTokenTextChanged(event: InputChangeEvent): void {
+        const value = event.target.value;
+        setToken(value);
         if (tokenChecked) {
-            // ローカルストレージに保存する
-            if (token !== undefined) {
-                SaveLocalStorage(LOCAL_ID + 'NOTION_API_TOKEN', token);
-            }
+            SaveLocalStorage(TOKEN_STORAGE_KEY, value);
         }
-    }, [token, tokenChecked])
+    }
+    function handleTokenCheckBoxChange(event: React.ChangeEvent<HTMLInputElement>): void {
+        const checked = event.target.checked;
+        setTokenChecked(checked);
+        // チェックを外したらブラウザに保存済みの値も消す
+        if (checked) {
+            SaveLocalStorage(TOKEN_STORAGE_KEY, token);
+        } else {
+            RemoveLocalStorage(TOKEN_STORAGE_KEY);
+        }
+    }
     //#endregion
     //#region パスワードボックス
     const [showPassword, setShowPassword] = useState(false);
@@ -269,7 +225,7 @@ export default function BarcodeReader() {
                             <>{/* スキャン画面 */}
                                 <Grid size={12}>
                                     <Box sx={{ textAlign: 'center' }}>
-                                        <Scanner receiveIsbn={onISBNRead} receiveError={setScanError} onCanceled={onScanCanceled} />
+                                        <Scanner receiveIsbn={onISBNRead} receiveError={onScanError} onCanceled={onScanCanceled} />
                                     </Box>
                                 </Grid>
                             </>
@@ -370,9 +326,11 @@ export default function BarcodeReader() {
 
                                                     //  sx={{ m: 1, width: '25ch' }}
                                                     variant="outlined">
-                                                    <InputLabel htmlFor="outlined-adornment-password">Notion API Token</InputLabel>
+                                                    <InputLabel htmlFor="notion-api-token">Notion API Token</InputLabel>
                                                     <OutlinedInput
-                                                        id="password"
+                                                        id="notion-api-token"
+                                                        autoComplete="off"
+                                                        value={token}
                                                         type={showPassword ? 'text' : 'password'}
                                                         endAdornment={
                                                             <InputAdornment position="end">
@@ -386,7 +344,7 @@ export default function BarcodeReader() {
                                                                 </IconButton>
                                                             </InputAdornment>
                                                         }
-                                                        label={token}
+                                                        label="Notion API Token"
                                                         onChange={onTokenTextChanged}
                                                     />
                                                 </FormControl>
@@ -403,7 +361,7 @@ export default function BarcodeReader() {
                                 </Grid>
                                 {/* 書籍情報を表示するボックス */}
                                 {
-                                    (json2Notion !== undefined && json2Notion?.properties?.title?.title?.at(0)?.text?.content !== 'N/A') ?
+                                    isBookLoaded ?
                                         <>
                                             <Grid size={10}>
                                                 <Box sx={{ margin: 1, p: 2, border: '1px solid grey' }}>
@@ -414,7 +372,7 @@ export default function BarcodeReader() {
                                                             </Box>
                                                         </Grid>
                                                         <Grid size={{ xs: 12, sm: 6 }}>
-                                                            <Box sx={{ margin: 1, textAlign: { xs: 'center', sm: 'left' } }}>                                                                <Typography>{json2Notion?.properties?.Authors.multi_select.at(0)?.name}</Typography>
+                                                            <Box sx={{ margin: 1, textAlign: { xs: 'center', sm: 'left' } }}>                                                                <Typography>{json2Notion.properties.Authors.multi_select.map((author) => author.name).join(', ')}</Typography>
                                                             </Box>
                                                         </Grid>
                                                     </Grid>
@@ -450,34 +408,34 @@ export default function BarcodeReader() {
 }
 
 const openBD_base = 'https://api.openbd.jp/v1/get?isbn=';
-const get_openBD = async (isbn: string) => {
-    return new Promise<any>((resolve, reject) => {
-        const url = openBD_base + isbn;
-
-        var res = fetch(url, {
-            "method": "GET",
-        });
-        res.then((result) => {
-            // resolve(result);
-            // return;
-            if (result.status != 200) {
-                console.log('get_openBD ERROR', result);
-                reject(undefined);
-                // reject(result);
-                return;
-            }
-            result.json().then((json) => {
-                const notion_json = convertOpenBD2Notion(json, isbn);
-                resolve(notion_json);
-                return;
-            });
-        });
-    })
+// openBD から書籍情報を取得する。見つからなければ undefined を返す
+const get_openBD = async (isbn: string): Promise<NotionPage | undefined> => {
+    const result = await fetch(openBD_base + encodeURIComponent(isbn), {
+        "method": "GET",
+    });
+    if (!result.ok) {
+        throw new Error(`openBD ${result.status} ${result.statusText}`);
+    }
+    const json = await result.json();
+    return convertOpenBD2Notion(json, isbn);
+}
+// Notion の rich_text は 1要素あたり 2000 文字まで
+const NOTION_TEXT_MAX_LENGTH = 2000;
+function toRichText(text: string) {
+    const chunks = [];
+    for (let i = 0; i < text.length; i += NOTION_TEXT_MAX_LENGTH) {
+        chunks.push({ "text": { "content": text.slice(i, i + NOTION_TEXT_MAX_LENGTH) } });
+    }
+    return chunks;
 }
 // openBDから取得したJsonをNotionに上げられる形に変換する
-function convertOpenBD2Notion(a_json: any, isbn?: string) {
-    var new_json = JSON.parse(JSON.stringify(JSON_DATA));
-    const json = a_json[0];
+function convertOpenBD2Notion(a_json: any, isbn: string): NotionPage | undefined {
+    // 該当する書籍がない場合、openBD は [null] を返す
+    const json = a_json?.[0];
+    if (json == null) {
+        return undefined;
+    }
+    const new_json = structuredClone(JSON_DATA);
 
     if (json?.summary?.title != undefined) {
         new_json.properties.title.title = [
@@ -491,18 +449,15 @@ function convertOpenBD2Notion(a_json: any, isbn?: string) {
 
     // 作者名がカンマで区切られている場合がある
     // カンマは仕様で許可されていないInvalid select option, commas not allowed
-    if (json?.onix?.DescriptiveDetail?.Contributor != undefined) {
-        var autors = [];
-        for (let i = 0; i < json.onix.DescriptiveDetail?.Contributor.length; i++) {
-            const element = json.onix.DescriptiveDetail?.Contributor[i];
-            var a = element?.PersonName?.content;
-            a = validationAuthorTextFormat(a);
-            autors.push({ "name": a });
-        }
-        new_json.properties.Authors.multi_select = autors;
-    } else if (json?.summary?.author != undefined) {
-        var a2 = validationAuthorTextFormat(json.summary.author);
-        new_json.properties.Authors.multi_select = [{ "name": a2 }];
+    const contributors: any[] = json?.onix?.DescriptiveDetail?.Contributor ?? [];
+    const authors = contributors
+        .map((element) => element?.PersonName?.content)
+        .filter((name): name is string => typeof name === 'string' && name !== '')
+        .map((name) => ({ "name": validationAuthorTextFormat(name) }));
+    if (authors.length > 0) {
+        new_json.properties.Authors.multi_select = authors;
+    } else if (typeof json?.summary?.author === 'string' && json.summary.author !== '') {
+        new_json.properties.Authors.multi_select = [{ "name": validationAuthorTextFormat(json.summary.author) }];
     }
 
     new_json.properties.Location.select = { "name": "Home" }
@@ -513,44 +468,25 @@ function convertOpenBD2Notion(a_json: any, isbn?: string) {
         }
     }
 
-    if (json?.summary?.isbn != undefined) {
-        new_json.properties.ISBN_13.rich_text = [
-            {
-                "text": {
-                    "content": json.summary.isbn
-                }
-            }
-        ]
-    } else {
-        new_json.properties.ISBN_13.rich_text = [
-            {
-                "text": {
-                    "content": isbn
-                }
-            }
-        ]
-    }
-
-    if (json?.onix?.PublishingDetail?.PublishingDate?.at(0)?.Date != undefined) {
-        if (json.onix.PublishingDetail.PublishingDate.at(0).Date != '') {
-            new_json.properties.Publication.date = {
-                "start": json.onix.PublishingDetail.PublishingDate.at(0).Date
-            }
-        } else {
-            new_json.properties.Publication.date = {
-                "start": '19000101'
+    new_json.properties.ISBN_13.rich_text = [
+        {
+            "text": {
+                "content": json?.summary?.isbn ?? isbn
             }
         }
-    } else {
-        new_json.properties.Publication.date = {
-            "start": '19000101'
-        }
+    ]
+
+    const publishingDate = json?.onix?.PublishingDetail?.PublishingDate?.at(0)?.Date;
+    new_json.properties.Publication.date = {
+        "start": (publishingDate != undefined && publishingDate != '') ? publishingDate : '19000101'
     }
 
-    if (json?.onix?.PublishingDetail?.Publisher?.PublisherName != undefined) {
+    const publisherName = json?.onix?.PublishingDetail?.Publisher?.PublisherName;
+    if (typeof publisherName === 'string' && publisherName !== '') {
         new_json.properties.Publisher.multi_select = [
             {
-                "name": json.onix.PublishingDetail.Publisher.PublisherName
+                // multi_select の選択肢にカンマは使えない
+                "name": publisherName.replace(/,/g, '')
             }
         ]
     }
@@ -561,46 +497,21 @@ function convertOpenBD2Notion(a_json: any, isbn?: string) {
         }
     }
 
-    if (json?.onix?.CollateralDetail?.TextContent != undefined) {
-        var text = '';
-        for (let i = 0; i < json.onix.CollateralDetail.TextContent.length; i++) {
-            const element = json.onix.CollateralDetail.TextContent[i];
-            text += element.Text + '\n\n'
-        }
-        new_json.properties.Description.rich_text = [
-            {
-                "text": {
-                    "content": text
-                }
-            }
-        ]
+    const textContents: any[] = json?.onix?.CollateralDetail?.TextContent ?? [];
+    const description = textContents
+        .map((element) => element?.Text)
+        .filter((text): text is string => typeof text === 'string' && text !== '')
+        .join('\n\n');
+    if (description !== '') {
+        new_json.properties.Description.rich_text = toRichText(description);
     }
 
     return new_json;
 }
 function validationAuthorTextFormat(text: string): string {
-    var res = text;
-    // カンマを取り除く
-    const commas = ',';
-    if (res.includes(commas)) {
-        var sub = res.split(commas);
-        res = "";
-        for (let i = 0; i < sub.length; i++) {
-            const element = sub[i];
-            res += element
-        }
-    }
+    // カンマを取り除く（multi_select の選択肢にカンマは使えない）
     // スペースを取り除く（禁止されているわけではないが、気持ち悪いので）
-    const space = ' ';
-    if (res.includes(space)) {
-        var sub = res.split(space);
-        res = "";
-        for (let i = 0; i < sub.length; i++) {
-            const element = sub[i];
-            res += element
-        }
-    }
-    return res;
+    return text.replace(/[, ]/g, '');
 }
 const JSON_DATA = {
     "parent": {
@@ -670,60 +581,29 @@ const JSON_DATA = {
         }
     }
 }
-export const add_item = (json_data: object, token: string) => {
-    return new Promise<Response>((resolve, reject) => {
-        const data = JSON.stringify(json_data);
-        // console.log('add_item', data)
-        var res = fetch(`api/notion_api`, {
-            // var res = fetch(`${process.env.NEXT_PUBLIC_SITE}/api/notion_api`, {
-            "headers": {
-                "accept": "application/json",
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": `application/json`,
-                "Notion-Version": `2022-06-28`,
-            },
-            "method": "POST",
-            "body": data
-        });
-        res.then((response: Response) => {
-            // console.log('add_item error', response)
-            if (response.status !== 200) {
-                // // console.log('add_item error', response.body)
-                // // console.log('add_item error', response.json())
-                // response.json().then((json)=>{
-                //     console.log('add_item error json', json)
-                //     reject(response);
+type NotionPage = typeof JSON_DATA;
 
-                // })
-                const string = new Response(response.body).text();
-                string.then((text: any) => {
-                    // console.log('add_item error text', text);
-                    // console.log('add_item error text', text.status);
-                    // text = removeBackSlash(text)
-                    // console.log('add_item error text', text);
-                    const txtJson = JSON.parse(text)
-                    // console.log('add_item error txtJson', txtJson);
-                    var errorMessage = ('Error:' + txtJson.status + ' ' + txtJson.code + ' ' + txtJson.message)
-                    // var errorMessage = ('Error:' + newJ.status + ' ' + newJ.code + ' ' + newJ.message)
-                    // console.log('add_item error errorMessage', errorMessage)
-                    console.log('add_item error txtJson', txtJson)
-
-                    toast.error(errorMessage, {
-                        position: 'bottom-center',
-                    })
-                    reject(response);
-                    return
-                });
-            } else {
-                console.log('add_item', response);
-                response.json().then((json) => {
-                    console.log('add_item json', json);
-                })
-                resolve(response);
-                return
-            }
-        })
+// サーバーの API ルート（/api/notion_api）経由で Notion にページを追加する
+export const add_item = async (json_data: object, token: string): Promise<void> => {
+    const response = await fetch(`api/notion_api`, {
+        "headers": {
+            "accept": "application/json",
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": `application/json`,
+        },
+        "method": "POST",
+        "body": JSON.stringify(json_data)
     });
+    if (response.ok) {
+        return;
+    }
+    // エラー本文が JSON でない場合もあるので、読めなければステータスだけ使う
+    const body = await response.json().catch(() => undefined);
+    console.log('add_item error', response.status, body);
+    if (body?.message) {
+        throw new Error([body.status ?? response.status, body.code, body.message].filter(Boolean).join(' '));
+    }
+    throw new Error(`${response.status} ${response.statusText}`);
 }
 function removeBackSlash(text: string) {
     var res = text

@@ -1,80 +1,90 @@
-import React, { useEffect } from 'react'
-import Quagga from '@ericblade/quagga2'
+import React, { useEffect, useRef } from 'react'
+import Quagga, { QuaggaJSResultObject } from '@ericblade/quagga2'
 import { Container, Video, ScanMarker, Marker, Info } from './styles'
 import { validationIsbn } from '@/utils/isbn'
-import { Button, IconButton, Tooltip } from '@mui/material'
+import { IconButton, Tooltip } from '@mui/material'
 import { Close } from '@mui/icons-material'
 
 interface PropsI {
-  receiveIsbn: any
-  receiveError: any
-  onCanceled: any
+  receiveIsbn: (isbn: string) => void
+  receiveError: (message: string) => void
+  onCanceled: () => void
 }
 
 const retryCountMax = 10;
 
 const Scanner: React.FC<PropsI> = ({ receiveIsbn, receiveError, onCanceled }) => {
-  let scannerAttempts = 0
-
-  const onDetected = (response: any): void => {
-    Quagga.offDetected(onDetected)
-
-    const isbnCode = response.codeResult.code
-    console.log(isbnCode);
-
-    if (validationIsbn(isbnCode)) {
-      console.log('isbn read', isbnCode);
-      receiveIsbn(isbnCode)
-    } else if (scannerAttempts >= retryCountMax) {
-      // console.log('It is not possible to read the code of the book');
-      receiveError('ISBN\'s barcode start with 978. If this message appears repeatedly, you should cover other unrelated barcode up.')
-    }
-    scannerAttempts++
-    Quagga.onDetected(onDetected)
-  }
+  // Quagga のコールバックはマウント時に一度だけ登録するので、最新の props は ref 経由で参照する
+  const callbacksRef = useRef({ receiveIsbn, receiveError })
+  useEffect(() => {
+    callbacksRef.current = { receiveIsbn, receiveError }
+  })
 
   useEffect(() => {
-    const initCamera = () => {
-      // if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      if (navigator.mediaDevices) {
-        console.log('Scanner navigator.mediaDevices', navigator.mediaDevices);
-        navigator.mediaDevices.enumerateDevices().then((device) => {
-          console.log('Scanner navigator.mediaDevices', device);
-        })
+    if (!navigator.mediaDevices) {
+      callbacksRef.current.receiveError('Camera is not available on this browser. (HTTPS is required.)')
+      return
+    }
 
-        Quagga.init(
-          {
-            inputStream: {
-              type: 'LiveStream',
-              target: '#video',
-              constraints: {
-                facingMode: 'environment',
-              },
-            },
-            numOfWorkers: 1,
-            locate: true,
-            decoder: {
-              readers: ['ean_reader'],
-            },
-          },
-          (err: any) => {
-            if (err) {
-              console.error(err)
-              return
-            }
-            Quagga.start()
-            Quagga.onDetected(onDetected)
-          },
-        )
+    let isUnmounted = false
+    let isStarted = false
+    let isDetected = false
+    let scannerAttempts = 0
+
+    const onDetected = (result: QuaggaJSResultObject): void => {
+      if (isDetected) return
+      const isbnCode = result.codeResult.code
+      if (isbnCode !== null && validationIsbn(isbnCode)) {
+        isDetected = true
+        callbacksRef.current.receiveIsbn(isbnCode)
+        return
+      }
+      scannerAttempts++
+      if (scannerAttempts >= retryCountMax) {
+        callbacksRef.current.receiveError('ISBN\'s barcode start with 978. If this message appears repeatedly, you should cover other unrelated barcode up.')
       }
     }
-    initCamera()
-  },[])
 
-  function onCloseClick(event: any): void {
-    // console.log('Scanner onCloseClick');
-    onCanceled();
-  }
+    Quagga.init(
+      {
+        inputStream: {
+          type: 'LiveStream',
+          target: '#video',
+          constraints: {
+            facingMode: 'environment',
+          },
+        },
+        numOfWorkers: 1,
+        locate: true,
+        decoder: {
+          readers: ['ean_reader'],
+        },
+      },
+      (err: any) => {
+        if (isUnmounted) {
+          // 初期化完了前に閉じられた場合はカメラを解放する
+          void Quagga.stop()
+          return
+        }
+        if (err) {
+          console.error(err)
+          callbacksRef.current.receiveError('Failed to start the camera. Please check camera permission.')
+          return
+        }
+        Quagga.start()
+        isStarted = true
+        Quagga.onDetected(onDetected)
+      },
+    )
+
+    return () => {
+      isUnmounted = true
+      if (isStarted) {
+        Quagga.offDetected(onDetected)
+        void Quagga.stop()
+      }
+    }
+  }, [])
 
   return (
     <>
@@ -86,7 +96,7 @@ const Scanner: React.FC<PropsI> = ({ receiveIsbn, receiveError, onCanceled }) =>
         </ScanMarker>
         <Info>Point to the book barcode</Info>
         <Tooltip title={'Close Camera'}>
-          <IconButton aria-label="close" onClick={onCloseClick}>
+          <IconButton aria-label="close" onClick={onCanceled}>
             <Close />
           </IconButton>
         </Tooltip>
