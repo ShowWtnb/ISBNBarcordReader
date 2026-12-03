@@ -1,6 +1,6 @@
 import Scanner from "@/components/elements/barcord_reader/Scanner";
 import { validationIsbn } from "@/utils/isbn";
-import { Help, HelpOutline, Visibility, VisibilityOff } from "@mui/icons-material";
+import { Help, HelpOutlined, Visibility, VisibilityOff } from "@mui/icons-material";
 import { Box, Button, Checkbox, CircularProgress, FormControl, Grid, IconButton, InputAdornment, InputLabel, Modal, OutlinedInput, TextField, Tooltip, Typography } from "@mui/material";
 import React, { useState, useEffect } from 'react'
 import { ToastContainer, toast } from 'react-toastify'
@@ -261,14 +261,14 @@ export default function BarcodeReader() {
     //#endregion
     return (
         <>
-            <Box margin={1} textAlign='center'>
+            <Box sx={{ margin: 1, textAlign: 'center' }}>
                 <ToastContainer />
-                <Grid container spacing={1} alignItems={'center'} alignContent={'center'} justifyContent={'center'}>
+                <Grid container spacing={1} sx={{ alignItems: 'center', alignContent: 'center', justifyContent: 'center' }}>
                     {
                         isScannerVisible ?
                             <>{/* スキャン画面 */}
-                                <Grid item xs={12}>
-                                    <Box textAlign='center'>
+                                <Grid size={12}>
+                                    <Box sx={{ textAlign: 'center' }}>
                                         <Scanner receiveIsbn={onISBNRead} receiveError={setScanError} onCanceled={onScanCanceled} />
                                     </Box>
                                 </Grid>
@@ -276,15 +276,15 @@ export default function BarcodeReader() {
                             :
                             <>{/* メイン画面 */}
                                 {/* スキャン画面を出すボタン */}
-                                <Grid item xs={12}>
-                                    <Box textAlign='center'>
+                                <Grid size={12}>
+                                    <Box sx={{ textAlign: 'center' }}>
                                         <Button variant="outlined" onClick={onClickButton}>Read Barcode</Button>
                                     </Box>
                                 </Grid>
                                 {/* ISBNを入力するテキストボックス */}
-                                <Grid item xs={12} container spacing={1} alignItems={'center'} alignContent={'center'} justifyContent={'center'}>
-                                    <Grid item xs={10} sm="auto" >
-                                        <Box textAlign='center'>
+                                <Grid size={12} container spacing={1} sx={{ alignItems: 'center', alignContent: 'center', justifyContent: 'center' }}>
+                                    <Grid size={{ xs: 10, sm: 'auto' }} >
+                                        <Box sx={{ textAlign: 'center' }}>
                                             <TextField
                                                 fullWidth
                                                 sx={{ maxWidth: { xs: '80%', sm: 260 } }}
@@ -298,10 +298,10 @@ export default function BarcodeReader() {
                                     </Grid>
                                 </Grid>
                                 {/* DBのIDを入力するテキストボックス */}
-                                <Grid item xs={12}>
-                                    <Grid container spacing={1} alignItems={'center'} alignContent={'center'} justifyContent={'center'}>
-                                        <Grid item xs={1} sm="auto">
-                                            <Box textAlign='right'>
+                                <Grid size={12}>
+                                    <Grid container spacing={1} sx={{ alignItems: 'center', alignContent: 'center', justifyContent: 'center' }}>
+                                        <Grid size={{ xs: 1, sm: 'auto' }}>
+                                            <Box sx={{ textAlign: 'right' }}>
                                                 <HtmlTooltip
                                                     title={
                                                         <React.Fragment>
@@ -312,14 +312,14 @@ export default function BarcodeReader() {
                                                 >
                                                     <span>
                                                         <IconButton disabled>
-                                                            <HelpOutline />
+                                                            <HelpOutlined />
                                                         </IconButton>
                                                     </span>
                                                 </HtmlTooltip>
                                             </Box>
                                         </Grid>
-                                        <Grid item xs={10} sm="auto">
-                                            <Box textAlign='center'>
+                                        <Grid size={{ xs: 10, sm: 'auto' }}>
+                                            <Box sx={{ textAlign: 'center' }}>
                                                 <TextField
                                                     fullWidth
                                                     sx={{ maxWidth: { xs: '80%', sm: 260 } }}
@@ -331,8 +331,8 @@ export default function BarcodeReader() {
                                                 />
                                             </Box>
                                         </Grid>
-                                        <Grid item xs={1} sm="auto">
-                                            <Box textAlign='left'>
+                                        <Grid size={{ xs: 1, sm: 'auto' }}>
+                                            <Box sx={{ textAlign: 'left' }}>
                                                 <Tooltip title='**NOT SECURE** Save DB id on browser. Do not turn on on shared computers.' >
                                                     <Checkbox color="primary" checked={DBIDChecked} onChange={handleDBIDCheckBoxChange} />
                                                 </Tooltip>
@@ -341,10 +341,10 @@ export default function BarcodeReader() {
                                     </Grid>
                                 </Grid>
                                 {/* Tokenを入力するテキストボックス */}
-                                <Grid item xs={12}>
-                                    <Grid container spacing={1} alignItems={'center'} alignContent={'center'} justifyContent={'center'}>
-                                        <Grid item xs={1} sm="auto">
-                                            <Box textAlign='right'>
+                                <Grid size={12}>
+                                    <Grid container spacing={1} sx={{ alignItems: 'center', alignContent: 'center', justifyContent: 'center' }}>
+                                        <Grid size={{ xs: 1, sm: 'auto' }}>
+                                            <Box sx={{ textAlign: 'right' }}>
                                                 <HtmlTooltip
                                                     title={
                                                         <React.Fragment>
@@ -355,14 +355,14 @@ export default function BarcodeReader() {
                                                 >
                                                     <span>
                                                         <IconButton disabled>
-                                                            <HelpOutline />
+                                                            <HelpOutlined />
                                                         </IconButton>
                                                     </span>
                                                 </HtmlTooltip>
                                             </Box>
                                         </Grid>
-                                        <Grid item xs={10} sm="auto">
-                                            <Box textAlign='center'>
+                                        <Grid size={{ xs: 10, sm: 'auto' }}>
+                                            <Box sx={{ textAlign: 'center' }}>
                                                 {/* <TextField id="outlined-basic" label="NotionAPI Token" variant="outlined" value={token} onChange={onTokenTextChanged} /> */}
                                                 <FormControl
                                                     fullWidth
@@ -392,8 +392,8 @@ export default function BarcodeReader() {
                                                 </FormControl>
                                             </Box>
                                         </Grid>
-                                        <Grid item xs={1} sm="auto">
-                                            <Box textAlign='left'>
+                                        <Grid size={{ xs: 1, sm: 'auto' }}>
+                                            <Box sx={{ textAlign: 'left' }}>
                                                 <Tooltip title='**NOT SECURE** Save API Token on browser. Do not turn on on shared computers.' >
                                                     <Checkbox color="primary" checked={tokenChecked} onChange={handleTokenCheckBoxChange} />
                                                 </Tooltip>
@@ -405,16 +405,16 @@ export default function BarcodeReader() {
                                 {
                                     (json2Notion !== undefined && json2Notion?.properties?.title?.title?.at(0)?.text?.content !== 'N/A') ?
                                         <>
-                                            <Grid item xs={10}>
-                                                <Box margin={1} sx={{ p: 2, border: '1px solid grey' }}>
-                                                    <Grid container spacing={1} alignItems={'center'} alignContent={'center'} justifyContent={'center'}>
-                                                        <Grid item xs={12} sm={6}>
-                                                            <Box margin={1} textAlign={{ xs: 'center', sm: 'right' }}>
+                                            <Grid size={10}>
+                                                <Box sx={{ margin: 1, p: 2, border: '1px solid grey' }}>
+                                                    <Grid container spacing={1} sx={{ alignItems: 'center', alignContent: 'center', justifyContent: 'center' }}>
+                                                        <Grid size={{ xs: 12, sm: 6 }}>
+                                                            <Box sx={{ margin: 1, textAlign: { xs: 'center', sm: 'right' } }}>
                                                                 <Typography>{json2Notion?.properties?.title?.title?.at(0)?.text?.content}</Typography>
                                                             </Box>
                                                         </Grid>
-                                                        <Grid item xs={12} sm={6}>
-                                                            <Box margin={1} textAlign={{ xs: 'center', sm: 'left' }}>                                                                <Typography>{json2Notion?.properties?.Authors.multi_select.at(0)?.name}</Typography>
+                                                        <Grid size={{ xs: 12, sm: 6 }}>
+                                                            <Box sx={{ margin: 1, textAlign: { xs: 'center', sm: 'left' } }}>                                                                <Typography>{json2Notion?.properties?.Authors.multi_select.at(0)?.name}</Typography>
                                                             </Box>
                                                         </Grid>
                                                     </Grid>
@@ -425,8 +425,8 @@ export default function BarcodeReader() {
                                         <></>
                                 }
                                 {/* アップロードするボタン */}
-                                <Grid item xs={12}>
-                                    <Box textAlign='center'>
+                                <Grid size={12}>
+                                    <Box sx={{ textAlign: 'center' }}>
                                         <Button variant="contained" onClick={onClickUploadButton}>Upload to Notion</Button>
                                     </Box>
                                 </Grid>
@@ -441,7 +441,7 @@ export default function BarcodeReader() {
                 aria-labelledby="modal-modal-title"
                 aria-describedby="modal-modal-description"
             >
-                <Box sx={style} textAlign={'center'}>
+                <Box sx={{ ...style, textAlign: 'center' }}>
                     <CircularProgress />
                 </Box>
             </Modal>

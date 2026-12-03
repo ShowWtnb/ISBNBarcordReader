@@ -20,13 +20,13 @@ export default function HomeComponent() {
     return (
         <>
             <AppBar position="static">
-                <Grid container spacing={0} alignItems="center" justifyContent="left">
-                    <Grid item xs={1}>
+                <Grid container spacing={0} sx={{ alignItems: "center", justifyContent: "left" }}>
+                    <Grid size={1}>
                         <IconButton aria-label="shuffleBoard" onClick={onHamburgerClicked}>
                             <Menu />
                         </IconButton>
                     </Grid>
-                    <Grid item xs={11}>
+                    <Grid size={11}>
                         <Tabs variant="scrollable" scrollButtons allowScrollButtonsMobile value={value} onChange={handleChange} aria-label="simple tabs example">
                             <Tab label="Barcode reader" {...allyProps(0)} />
                             {/* <Tab label="Camera OCR" {...allyProps(1)} /> */}
