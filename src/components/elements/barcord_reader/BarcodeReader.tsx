@@ -11,6 +11,8 @@ import { GetLocalStorage, RemoveLocalStorage, SaveLocalStorage } from "@/utils/L
 const LOCAL_ID = 'ISBN_BARCODE_READER';
 const DB_ID_STORAGE_KEY = LOCAL_ID + 'NOTION_DB_ID';
 const TOKEN_STORAGE_KEY = LOCAL_ID + 'NOTION_API_TOKEN';
+// スキャン中に積むダミー履歴の目印（Next.js のルーター用の state と区別する）
+const SCANNER_HISTORY_KEY = 'isbnBarcodeScanner';
 const style = {
     position: 'absolute' as 'absolute',
     top: '50%',
@@ -185,35 +187,26 @@ export default function BarcodeReader() {
     };
     //#endregion
     //#region 戻るボタンの検知
-    const handlePopstate = () => {
-        // const isDiscardedOK = confirm(
-        //     '保存されていないデータは削除されますが、よろしいですか？',
-        // );
-        // if (isDiscardedOK) {
-        //     // OKの場合、historyAPIで戻るを実行します。
-        //     window.history.back();
-        //     setIsScannerVisible(false);
-        // }
-        // // キャンセルの場合、 ダミー履歴を挿入して「戻る」を1回分吸収できる状態にする
-        // history.pushState(null, '', null);
-        window.history.back();
-        setIsScannerVisible(false);
-
-    };
-
+    // スキャン中はダミーの履歴を1つ積み、ブラウザの「戻る」でスキャン画面だけを閉じる
     useEffect(() => {
-        // 編集中になったとき、現在のページを履歴に挿入し、handlePopstateをイベント登録
-        if (isScannerVisible) {
-            // ダミー履歴を挿入して「戻る」を1回分吸収できる状態にする
-            history.pushState(null, '', null);
-            window.addEventListener('popstate', handlePopstate, false);
-        }
-        // 他のページに影響しないようclear
+        if (!isScannerVisible) return;
+        window.history.pushState({ [SCANNER_HISTORY_KEY]: true }, '');
+        let closedByBackButton = false;
+        const handlePopstate = (event: PopStateEvent) => {
+            // ダミー履歴に戻ってきただけの場合は何もしない
+            if (event.state?.[SCANNER_HISTORY_KEY]) return;
+            closedByBackButton = true;
+            setIsScannerVisible(false);
+        };
+        window.addEventListener('popstate', handlePopstate);
         return () => {
-            window.removeEventListener('popstate', handlePopstate, false);
+            window.removeEventListener('popstate', handlePopstate);
+            // 閉じるボタンや読み取り成功で閉じた場合は、積んだダミー履歴を取り除く
+            if (!closedByBackButton && window.history.state?.[SCANNER_HISTORY_KEY]) {
+                window.history.back();
+            }
         };
     }, [isScannerVisible]);
-
     //#endregion
     return (
         <>
