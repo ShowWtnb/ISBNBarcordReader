@@ -9,7 +9,9 @@
     "proxy:dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -28,7 +30,8 @@
     "@types/react-dom": "19.2.4",
     "local-ssl-proxy": "^2.0.5",
     "npm-run-all": "^4.1.5",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": "22.x"
