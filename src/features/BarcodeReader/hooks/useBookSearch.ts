@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
-import { isValidIsbn13 } from '@/utils/isbn'
+import { isValidIsbn13, normalizeIsbn } from '@/utils/isbn'
 import { fetchBook } from '../api/openbd'
 import type { Book } from '../types'
 
-/** 有効な ISBN が入力されたら openBD から書籍情報を取得する */
-export function useBookSearch(isbn: string): Book | undefined {
+/** 有効な ISBN が入力されたら openBD から書籍情報を取得する（ハイフンや全角数字の入力にも対応） */
+export function useBookSearch(input: string): Book | undefined {
     const [book, setBook] = useState<Book>()
+    const isbn = normalizeIsbn(input)
 
     useEffect(() => {
         if (!isValidIsbn13(isbn)) return
