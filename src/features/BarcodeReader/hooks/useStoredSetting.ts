@@ -10,9 +10,11 @@ export function useStoredSetting(storageKey: string) {
     const [remember, setRememberState] = useState(false)
 
     // localStorage はブラウザでしか使えないので、マウント後に読み込む
+    // （初期値で読むとサーバーレンダリングの結果と食い違い、Hydration エラーになる）
     useEffect(() => {
         const stored = GetLocalStorage(storageKey)
         if (stored !== null) {
+            // oxlint-disable-next-line react/set-state-in-effect -- 外部ストレージとの同期のため意図的に effect で設定する
             setValueState(stored)
             setRememberState(true)
         }

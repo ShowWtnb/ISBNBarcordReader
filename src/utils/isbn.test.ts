@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { isValidIsbn13 } from './isbn'
+import { isValidIsbn13, normalizeIsbn } from './isbn'
+
+describe('normalizeIsbn', () => {
+    it.each([
+        ['ハイフン区切り', '978-4-10-101001-4'],
+        ['空白区切り', '978 4 10 101001 4'],
+        ['前後の空白', ' 9784101010014 '],
+        ['全角数字', '９７８４１０１０１００１４'],
+        ['全角ハイフン', '978－4－10－101001－4'],
+        ['長音記号（日本語入力で入りがち）', '978ー4ー10ー101001ー4'],
+        ['ハイフン記号（U+2010）', '978‐4‐10‐101001‐4'],
+    ])('数字だけにそろえる: %s', (_label, input) => {
+        expect(normalizeIsbn(input)).toBe('9784101010014')
+        expect(isValidIsbn13(normalizeIsbn(input))).toBe(true)
+    })
+
+    it('数字以外の文字は残すので、不正な入力は検証で弾かれる', () => {
+        expect(normalizeIsbn('ISBN978-4-10-101001-4')).toBe('ISBN9784101010014')
+        expect(isValidIsbn13(normalizeIsbn('ISBN978-4-10-101001-4'))).toBe(false)
+    })
+})
 
 describe('isValidIsbn13', () => {
     it.each([

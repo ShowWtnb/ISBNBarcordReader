@@ -73,16 +73,18 @@ describe('createNotionPage', () => {
     })
 
     it('API ルートにトークン付きで POST する', async () => {
-        const fetchMock = vi.fn().mockResolvedValue(Response.json({ object: 'page' }))
+        const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ object: 'page' }))
         vi.stubGlobal('fetch', fetchMock)
 
         await createNotionPage(page, 'secret-token')
 
         const [url, init] = fetchMock.mock.calls[0]
         expect(url).toBe('/api/notion_api')
-        expect(init.method).toBe('POST')
-        expect(init.headers.Authorization).toBe('Bearer secret-token')
-        expect(JSON.parse(init.body)).toEqual(page)
+        expect(init).toMatchObject({
+            method: 'POST',
+            headers: { Authorization: 'Bearer secret-token' },
+        })
+        expect(JSON.parse(String(init?.body))).toEqual(page)
     })
 
     it('Notion のエラー内容をメッセージにして例外を投げる', async () => {

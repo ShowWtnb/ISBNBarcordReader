@@ -98,7 +98,7 @@ describe('fetchBook', () => {
     })
 
     it('openBD に ISBN を問い合わせて Book を返す', async () => {
-        const fetchMock = vi.fn().mockResolvedValue(Response.json(fullResponse))
+        const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json(fullResponse))
         vi.stubGlobal('fetch', fetchMock)
 
         const book = await fetchBook(ISBN)

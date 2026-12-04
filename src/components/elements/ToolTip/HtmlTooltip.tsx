@@ -4,10 +4,11 @@ import Tooltip, { TooltipProps, tooltipClasses } from '@mui/material/Tooltip';
 
 export const HtmlTooltip = styled(({ className, ...props }: TooltipProps) => {
   const [leaveDelay, setLeaveDelay] = React.useState<number>(200)
-  function onTooltipTouchStart(event: React.TouchEvent<HTMLDivElement>): void {
+  // スマホではタップで表示したツールチップがすぐ消えないよう、閉じるまでの時間を延ばす
+  function onTooltipTouchStart(): void {
     setLeaveDelay(5000)
   }
-  function onTooltipClose(event: Event | React.SyntheticEvent<Element, Event>): void {
+  function onTooltipClose(): void {
     setLeaveDelay(200)
   }
   return (
